@@ -397,3 +397,5 @@ body.dark-mode .audio-track-resize-left{border-right-color:#9fc7b7}
 @media(max-width:760px){.workspace-toolbar{flex-wrap:wrap}.perspective-control{gap:5px;padding:4px}.perspective-control input[type=range]{width:55px}.perspective-control .perspective-number{width:58px}}
 
 .audio-split-button{padding:6px 9px;font-size:10px;white-space:nowrap}.audio-split-button:disabled{opacity:.4;cursor:not-allowed;transform:none;filter:none}.timeline-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.media-panel .control-group select{margin-top:1px}.media-panel .control-group .hint{margin:7px 0 0}
