@@ -551,7 +551,7 @@ try{
   if(captured%20===0){$('status').textContent='Saved '+captured+' / '+frameFiles.length+' decoded frames…';await new Promise(resolve=>setTimeout(resolve,0))}
  }
  await ff.deleteFile(inputName).catch(()=>{});
- frameDuration=audioDuration>0?audioDuration/frames.length:1/30;
+ frameDuration=1/(Number($('frame-rate')?.value)||30);
  addAudioTrack(f,'video',audioDuration);sourceVideo.muted=false;
  await loadFrame(0);sourceVideo.currentTime=0;
  $('info').textContent=f.name+' · '+canvas.width+'×'+canvas.height+' · '+captured+' decoded frames extracted · audio shown on separate timeline track';
@@ -568,6 +568,13 @@ $('copy').onclick=()=>{if(!selection)return alert('Select an area first');const 
 $('paste').onclick=async()=>{if(paste){commitFloatingSelection();await saveActive();$('status').textContent='Selection placed';return}if(!clipboard)return;paste={img:clipboard,x:clipboardPosition?.x??0,y:clipboardPosition?.y??0,w:clipboard.width,h:clipboard.height,rotation:0,drag:null};selection=null;tool='select';document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool==='select'));updateToolCursor();render();$('status').textContent='Selection ready — drag inside to move, the corner to resize, or the top handle to rotate. Press Paste to place it.'};
 function stopPreview(){previewPlaying=false;video.pause();$('play').textContent='▶ Play'}video.addEventListener('ended',stopPreview);$('play').onclick=async()=>{if(previewPlaying){stopPreview();return}const playButton=$('play');playButton.disabled=true;$('status').textContent='Preparing edited playback…';try{await saveActive();$('preview-dialog').showModal();await buildStitchedPreview();video.currentTime=0;previewPlaying=true;playButton.textContent='Ⅱ Pause';try{await video.play();$('status').textContent='Playing stitched edited frames'}catch(playError){previewPlaying=false;playButton.textContent='▶ Play';$('status').textContent='Preview ready — press Play in the video controls to start.'}}catch(err){console.error(err);$('status').textContent='Preview failed: '+err.message;alert('Could not create the edited video preview: '+err.message)}finally{playButton.disabled=false}};$('preview-close').onclick=()=>{stopPreview();$('preview-dialog').close()};$('preview-dialog').addEventListener('click',e=>{if(e.target===$('preview-dialog')){$('preview-close').click()}});$('preview-speed').onchange=e=>{video.playbackRate=Number(e.target.value)};
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+$('frame-rate').addEventListener('change',e=>{
+ const fps=Math.max(1,Math.min(120,Number(e.target.value)||30));
+ frameDuration=1/fps;
+ if(previewPlaying)stopPreview();
+ updateAudioTrack();
+ $('status').textContent='Frame rate set to '+fps+' FPS · '+(frames.length/fps).toFixed(2)+'s total duration';
+});
 $('split-audio-frame').addEventListener('click',splitAudioAtCurrentFrame);
 $('export').onclick=async()=>{if(!frames.length)return alert('Add or import frames before exporting.');const fmt=$('format').value;try{
 $('status').textContent='Loading FFmpeg…';const ff=await createFFmpegInstance();for(let i=0;i<frames.length;i++){const blob=await exportFrame(frames[i]);await ff.writeFile('frame'+String(i).padStart(5,'0')+'.png',new Uint8Array(await blob.arrayBuffer()));if(i%8===0)$('status').textContent='Export prep '+(i+1)+' / '+frames.length}
